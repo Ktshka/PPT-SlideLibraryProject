@@ -2,35 +2,28 @@
 <!-- This file shows how to design a first-run page that provides a welcome screen to the user about the features of the add-in. -->
 
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 
 <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Contoso Task Pane Add-in</title>
+    <title>Slide Library</title>
 
-    <!-- Office JavaScript API -->
     <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
 
-    <!-- For more information on Fluent UI, visit https://developer.microsoft.com/fluentui#/. -->
-    <link rel="stylesheet" href="https://res-1.cdn.office.net/files/fabric-cdn-prod_20230815.002/office-ui-fabric-core/11.1.0/css/fabric.min.css"/>
-
-    <!-- Template styles -->
     <link href="taskpane.css" rel="stylesheet" type="text/css" />
 </head>
 
-<body class="ms-font-m">
-    <main id="app-body" style="padding: 16px; font-family: 'Helvetica Neue', Arial, sans-serif; background-color: #f8f9fa; min-height: 100vh;">
-        <h2 style="font-weight: 600; margin-bottom: 16px; color: #222; font-size: 20px;">Библиотека слайдов</h2>
+<body>
+    <main id="app-body">
+        <h2 class="library-title">Библиотека слайдов</h2>
         
-        <div style="margin-bottom: 20px;">
-            <input type="text" id="search-input" placeholder="Поиск по названиям или тегам..." 
-                   style="width: 100%; padding: 12px; box-sizing: border-box; border: 1px solid #e0e0e0; border-radius: 8px; font-size: 14px; background: #fff;">
+        <div class="search-container">
+            <input type="text" id="search-input" class="search-input" placeholder="Search">
         </div>
 
-        <div id="slides-container">
-            </div>
+        <div id="slides-container" class="cards-container"></div>
     </main>
 </body>
 

@@ -1,3 +1,5 @@
+import slideData from "./slideData.json";
+import thumbData from "./thumbData.json"; 
 /* global Office, PowerPoint */
 
 // Наша локальная база данных слайдов для MVP
@@ -46,32 +48,31 @@ Office.onReady((info) => {
 // Функция для генерации карточек в интерфейсе
 function renderSlides(slides) {
   const container = document.getElementById("slides-container");
-  container.innerHTML = ""; // Очищаем старые карточки
+  container.innerHTML = ""; // Очищаем контейнер
 
-  if (slides.length === 0) {
-    container.innerHTML = `<p style="color: #888; text-align: center; margin-top: 20px;">Ничего не найдено</p>`;
-    return;
-  }
-
-  slides.forEach(slide => {
-    // Собираем красивые плашки тегов
-    const tagsHtml = slide.tags.map(tag => 
-      `<span style="background: #e2e8f0; color: #4a5568; padding: 3px 8px; border-radius: 4px; font-size: 11px; margin-right: 5px; display: inline-block; margin-bottom: 5px;">#${tag}</span>`
-    ).join("");
-
-    // Создаем элемент карточки
+  slides.forEach((slide) => {
     const card = document.createElement("div");
-    card.style = "border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-bottom: 16px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.02);";
-    
+    card.className = "card"; // Подключаем стиль карточки 300x300
+
+    // Собираем внутреннюю структуру с точными классами
     card.innerHTML = `
-      <h4 style="margin: 0 0 6px 0; color: #0078d4; font-size: 15px; font-weight: 600;">${slide.title}</h4>
-      <p style="margin: 0 0 10px 0; font-size: 13px; color: #4a5568;">${slide.description}</p>
-      <div style="margin-bottom: 12px;">${tagsHtml}</div>
-      <button class="insert-btn" data-id="${slide.id}" style="background: #0078d4; color: white; border: none; padding: 8px 14px; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; width: 100%;">Вставить в презентацию</button>
+      <img class="card-preview" src="data:image/png;base64,${thumbData.thumbnail}" alt="Preview" />
+      <div class="card-header">
+        <h3 class="card-title">${slide.name || 'Card title'}</h3>
+        <button class="card-menu-btn">•••</button>
+      </div>
+      <div class="card-metadata">Additional metadata</div>
+      <div class="card-tags">
+        <span class="tag">#Title</span>
+        <span class="tag">#Analytics</span>
+        <span class="tag">#Games</span>
+      </div>
+      <button class="insert-btn" data-id="${slide.id}">Insert Slide</button>
     `;
 
-    // Вешаем обработчик события клика на кнопку вставки
-    card.querySelector(".insert-btn").addEventListener("click", () => {
+    // Привязываем клик на кнопку вставки слайда
+    const insertBtn = card.querySelector(".insert-btn");
+    insertBtn.addEventListener("click", () => {
       handleInsertSlide(slide.id);
     });
 
@@ -79,23 +80,19 @@ function renderSlides(slides) {
   });
 }
 
-// Функция-заглушка для будущей вставки слайда
+// Функция для реальной вставки слайда
 async function handleInsertSlide(slideId) {
   try {
     await PowerPoint.run(async (context) => {
-      // Пока что для проверки мы просто выведем уведомление внутри PowerPoint, что клик сработал
       console.log("Пытаемся вставить слайд с ID:", slideId);
       
-      // Сюда на следующей неделе мы пропишем insertSlidesFromBase64
-      // А пока добавим тестовый текст на текущий слайд
-      Office.context.document.setSelectedDataAsync(
-        `[Вставка слайда ${slideId} успешно перехвачена плагином]`,
-        { coercionType: Office.CoercionType.Text }
-      );
+      // Вместо текста вставляем полноценный слайд из нашей Base64 строки
+      context.presentation.insertSlidesFromBase64(slideData.base64);
       
       await context.sync();
+      console.log("Слайд успешно добавлен!");
     });
   } catch (error) {
-    console.error(error);
+    console.error("Ошибка при вставке слайда:", error);
   }
 }
