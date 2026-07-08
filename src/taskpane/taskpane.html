@@ -1,0 +1,30 @@
+<!-- Copyright (c) Microsoft Corporation. All rights reserved. Licensed under the MIT License. -->
+<!-- This file shows how to design a first-run page that provides a welcome screen to the user about the features of the add-in. -->
+
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Slide Library</title>
+
+    <script type="text/javascript" src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+
+    <link href="taskpane.css" rel="stylesheet" type="text/css" />
+</head>
+
+<body>
+    <main id="app-body">
+        <h2 class="library-title">Библиотека слайдов</h2>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" class="search-input" placeholder="Search">
+        </div>
+
+        <div id="slides-container" class="cards-container"></div>
+    </main>
+</body>
+
+</html>

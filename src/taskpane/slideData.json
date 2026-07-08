@@ -1,0 +1,23 @@
+[
+  {
+    "id": "slide_analytics",
+    "name": "Аналитика и Графики",
+    "tags": ["#Analytics", "#Charts"],
+    "preview": "./assets/previews/TestSlide-Analytics.png",
+    "fileUrl": "./assets/slides/base64_slide.txt"
+  },
+  {
+    "id": "slide_team",
+    "name": "Наша Команда",
+    "tags": ["#Team", "#About"],
+    "preview": "./assets/previews/TestSlide-Analytics.png",
+    "fileUrl": "./assets/slides/base64_slide.txt"
+  },
+  {
+    "id": "slide_finance",
+    "name": "Финансовый отчет",
+    "tags": ["#Finance", "#Business"],
+    "preview": "./assets/previews/TestSlide-Analytics.png",
+    "fileUrl": "./assets/slides/base64_slide.txt"
+  }
+]
