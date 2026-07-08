@@ -1,98 +1,106 @@
-import slideData from "./slideData.json";
-import thumbData from "./thumbData.json"; 
-/* global Office, PowerPoint */
+import slidesCatalog from "./slideData.json";
+// Регистрируем картинку в Webpack. Теперь сборщик знает о её существовании.
+import analyticsPreview from "./assets/previews/TestSlide-Analytics.png";
 
-// Наша локальная база данных слайдов для MVP
-const SLIDES_DATABASE = [
-  {
-    id: "slide_1",
-    title: "Титульный слайд (Маркетинг)",
-    tags: ["титул", "маркетинг", "брендбук"],
-    description: "Утвержденный стартовый слайд для презентаций маркетинговых отчетов."
-  },
-  {
-    id: "slide_2",
-    title: "Аналитика: График рынка",
-    tags: ["аналитика", "тренды", "график"],
-    description: "Шаблон слайда с линейным графиком и текстовым блоком для выводов."
-  },
-  {
-    id: "slide_3",
-    title: "Продуктовая команда: Итоги спринта",
-    tags: ["продукт", "итоги", "спринт", "agile"],
-    description: "Слайд со структурированными карточками для описания выполненных задач."
-  }
-];
+// Карта ассетов (изображений) для динамического связывания
+const imageMap = {
+  "analytics": analyticsPreview.default || analyticsPreview
+  // Сюда в будущем будут добавляться новые импорты: "team": teamPreview, и т.д.
+};
 
 Office.onReady((info) => {
   if (info.host === Office.HostType.PowerPoint) {
-    // 1. Отрисовываем все слайды при запуске
-    renderSlides(SLIDES_DATABASE);
-
-    // 2. Настраиваем живой поиск по тегам и названиям
-    const searchInput = document.getElementById("search-input");
-    searchInput.addEventListener("input", (e) => {
-      const query = e.target.value.toLowerCase().trim();
-      
-      const filteredSlides = SLIDES_DATABASE.filter(slide => {
-        const matchTitle = slide.title.toLowerCase().includes(query);
-        const matchTags = slide.tags.some(tag => tag.toLowerCase().includes(query));
-        return matchTitle || matchTags;
-      });
-      
-      renderSlides(filteredSlides);
-    });
+    // Инициализация интерфейса
+    renderSlides(slidesCatalog);
+    initSearch();
   }
 });
 
-// Функция для генерации карточек в интерфейсе
+/**
+ * Отрисовка списка карточек слайдов
+ * @param {Array} slides - Массив объектов слайдов из каталога
+ */
 function renderSlides(slides) {
   const container = document.getElementById("slides-container");
-  container.innerHTML = ""; // Очищаем контейнер
+  if (!container) return;
+  
+  container.innerHTML = ""; 
 
   slides.forEach((slide) => {
-    const card = document.createElement("div");
-    card.className = "card"; // Подключаем стиль карточки 300x300
+    // Получаем корректный URL картинки, обработанный сборщиком
+    const previewSrc = imageMap[slide.imageKey] || "";
+    
+    // Формируем HTML для тегов
+    const tagsHTML = slide.tags.map(tag => `<span class="tag">${tag}</span>`).join("");
 
-    // Собираем внутреннюю структуру с точными классами
+    const card = document.createElement("div");
+    card.className = "card";
     card.innerHTML = `
-      <img class="card-preview" src="data:image/png;base64,${thumbData.thumbnail}" alt="Preview" />
+      <img class="card-preview" src="${previewSrc}" alt="${slide.name}" />
       <div class="card-header">
-        <h3 class="card-title">${slide.name || 'Card title'}</h3>
+        <h3 class="card-title">${slide.name}</h3>
         <button class="card-menu-btn">•••</button>
       </div>
-      <div class="card-metadata">Additional metadata</div>
-      <div class="card-tags">
-        <span class="tag">#Title</span>
-        <span class="tag">#Analytics</span>
-        <span class="tag">#Games</span>
-      </div>
-      <button class="insert-btn" data-id="${slide.id}">Insert Slide</button>
+      <div class="card-metadata">Размер: 16:9 • Слайдов: 1</div>
+      <div class="card-tags">${tagsHTML}</div>
+      <button class="insert-btn" data-url="${slide.fileUrl}">Insert Slide</button>
     `;
 
-    // Привязываем клик на кнопку вставки слайда
+    // Привязка события вставки
     const insertBtn = card.querySelector(".insert-btn");
-    insertBtn.addEventListener("click", () => {
-      handleInsertSlide(slide.id);
+    insertBtn.addEventListener("click", async () => {
+      await handleInsertSlide(slide.fileUrl);
     });
 
     container.appendChild(card);
   });
 }
 
-// Функция для реальной вставки слайда
-async function handleInsertSlide(slideId) {
+/**
+ * Потоковая загрузка файла слайда и его интеграция в документ
+ * @param {string} fileUrl - Относительный путь к файлу с Base64
+ */
+async function handleInsertSlide(fileUrl) {
   try {
-    await PowerPoint.run(async (context) => {
-      console.log("Пытаемся вставить слайд с ID:", slideId);
-      
-      // Вместо текста вставляем полноценный слайд из нашей Base64 строки
-      context.presentation.insertSlidesFromBase64(slideData.base64);
-      
-      await context.sync();
-      console.log("Слайд успешно добавлен!");
-    });
+    // Асинхронный fetch-запрос к локальному серверу сборщика за тяжелыми данными
+    const response = await fetch(fileUrl);
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+    
+    const base64Data = await response.text();
+
+    // Вставка полученного Base64 в PowerPoint
+    Office.context.document.setSelectedDataAsync(
+      base64Data.trim(),
+      { coercionType: Office.CoercionType.XmlSvg },
+      (asyncResult) => {
+        if (asyncResult.status === Office.AsyncResultStatus.Failed) {
+          console.error("ВыполнениеsetSelectedDataAsync завершилось ошибкой:", asyncResult.error.message);
+        } else {
+          console.log("Слайд успешно интегрирован в презентацию.");
+        }
+      }
+    );
   } catch (error) {
-    console.error("Ошибка при вставке слайда:", error);
+    console.error("Критическая ошибка при загрузке или вставке слайда:", error);
   }
+}
+
+/**
+ * Инициализация компонента живого поиска
+ */
+function initSearch() {
+  const searchInput = document.getElementById("search-input");
+  if (!searchInput) return;
+  
+  searchInput.addEventListener("input", (e) => {
+    const query = e.target.value.toLowerCase().trim();
+
+    const filtered = slidesCatalog.filter(slide => {
+      const matchName = slide.name.toLowerCase().includes(query);
+      const matchTags = slide.tags.some(tag => tag.toLowerCase().includes(query));
+      return matchName || matchTags;
+    });
+
+    renderSlides(filtered);
+  });
 }
