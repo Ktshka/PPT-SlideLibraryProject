@@ -1,38 +1,109 @@
-# Office-Addin-TaskPane-JS
+# Slide Library — надстройка для PowerPoint
 
-This repository contains the source code used by the [Yo Office generator](https://github.com/OfficeDev/generator-office) when you create a new Office Add-in that appears in the task pane. You can also use this repository as a sample to base your own project from if you choose not to use the generator.
+Библиотека утверждённых слайдов, шаблонов и визуальных материалов, доступная прямо внутри PowerPoint. Без переключения в браузер, без поиска по общим папкам — нужный слайд находится и вставляется в презентацию в один клик.
 
-## JavaScript
+## Проблема
 
-This template is written using JavaScript. For the [TypeScript](http://www.typescriptlang.org/) version of this template, go to [Office-Addin-TaskPane](https://github.com/OfficeDev/Office-Addin-TaskPane).
+Команды, которые регулярно готовят презентации (бизнес, консалтинг, аналитика, маркетинг), тратят время на поиск актуальных слайдов в разрозненных источниках — старых презентациях, папках на диске, чатах — и часто используют неактуальные или неутверждённые версии.
 
-## Debugging
+## Решение
 
-This template supports debugging using any of the following techniques:
+Надстройка для PowerPoint (task pane add-in), которая даёт централизованный доступ к каталогу утверждённых слайдов прямо в интерфейсе PowerPoint.
 
-- [Use a browser's developer tools](https://learn.microsoft.com/office/dev/add-ins/testing/debug-add-ins-in-office-online)
-- [Attach a debugger from the task pane](https://learn.microsoft.com/office/dev/add-ins/testing/attach-debugger-from-task-pane)
-- [Use F12 developer tools on Windows 10](https://learn.microsoft.com/office/dev/add-ins/testing/debug-add-ins-using-f12-developer-tools-on-windows-10)
+## Возможности
 
-## Questions and comments
+- **Поиск и фильтрация** — живой поиск по названию и тегам
+- **Просмотр превью** — визуальный каталог с миниатюрами перед вставкой
+- **Вставка в один клик** — слайд добавляется в текущую презентацию без копирования вручную
+- **Актуальность** — все слайды в каталоге являются утверждённой версией
 
-We'd love to get your feedback about this sample. You can send your feedback to us in the *Issues* section of this repository.
+## Скриншоты
 
-Questions about Office Add-ins development in general should be posted to [Microsoft Q&A](https://learn.microsoft.com/answers/questions/185087/questions-about-office-add-ins.html). If your question is about the Office JavaScript APIs, make sure it's tagged with [office-js-dev].
+<!-- TODO: вставить скриншоты панели задач в PowerPoint -->
+<!-- ![Каталог слайдов](docs/screenshots/catalog.png) -->
+<!-- ![Вставка слайда](docs/screenshots/insert.png) -->
 
-## Join the Microsoft 365 Developer Program
+## Технологический стек
 
-Join the [Microsoft 365 Developer Program](https://aka.ms/m365devprogram) to get resources and information to help you build solutions for the Microsoft 365 platform, including recommendations tailored to your areas of interest.
+- Office.js / PowerPoint JavaScript API (`insertSlidesFromBase64`)
+- Webpack 5
+- Vanilla JavaScript (без фреймворка)
+- Office Add-in manifest (XML)
 
-You might also qualify for a free developer subscription that's renewable for 90 days and comes configured with sample data; for details, see the [FAQ](https://learn.microsoft.com/office/developer-program/microsoft-365-developer-program-faq#who-qualifies-for-a-microsoft-365-e5-developer-subscription-).
+## Установка и запуск локально
 
-## Additional resources
+Требования: [Node.js](https://nodejs.org/) версии 20–24, PowerPoint (desktop, Microsoft 365 или свежий 2021/2019).
 
-- [Office Add-ins documentation](https://learn.microsoft.com/office/dev/add-ins/overview/office-add-ins)
-- More Office Add-ins samples at [OfficeDev on Github](https://github.com/officedev)
+```bash
+# 1. Клонировать репозиторий
+git clone https://github.com/Ktshka/PPT-SlideLibraryProject.git
+cd PPT-SlideLibraryProject
 
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/). For more information, see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
+# 2. Установить зависимости
+npm install
 
-## Copyright
+# 3. Собрать проект
+npm run build:dev
 
-Copyright (c) 2021 Microsoft Corporation. All rights reserved.
+# 4. Запустить дев-сервер и засайдлоадить надстройку в PowerPoint
+npx office-addin-debugging start manifest.powerpoint.xml
+```
+
+После этого PowerPoint откроется автоматически с загруженной надстройкой в панели задач.
+
+Чтобы остановить сессию отладки:
+```bash
+npx office-addin-debugging stop manifest.powerpoint.xml
+```
+
+## Структура проекта
+
+```
+assets/                        — иконки для манифеста
+src/
+  commands/                    — фоновые команды надстройки
+  taskpane/
+    taskpane.html/.js/.css     — интерфейс панели задач
+    slideData.json             — каталог слайдов (метаданные)
+    assets/
+      previews/                — превью-изображения слайдов
+      slides/                  — base64-содержимое .pptx файлов слайдов
+manifest.powerpoint.xml        — манифест для PowerPoint (single-host)
+webpack.config.js              — конфигурация сборки
+```
+
+## Как добавить новый слайд в каталог
+
+1. Сохраните нужный слайд как отдельный `.pptx`-файл
+2. Сконвертируйте его в base64 и сохраните как `.txt` в `src/taskpane/assets/slides/`
+3. Сохраните превью слайда как `.png` в `src/taskpane/assets/previews/`
+4. Добавьte запись в `src/taskpane/slideData.json`:
+```json
+{
+  "id": "slide_uникальный_id",
+  "name": "Название слайда",
+  "tags": ["#Тег1", "#Тег2"],
+  "preview": "./assets/previews/имя-файла.png",
+  "fileUrl": "./assets/slides/имя-файла.txt"
+}
+```
+
+## Ограничения текущей версии (MVP)
+
+- Каталог слайдов сейчас хранится как статичный JSON-файл в коде — обновление контента требует пересборки проекта
+- Нет разграничения прав доступа (кто может добавлять/редактировать каталог)
+- Тестировалось на ограниченном наборе слайдов и на 2 машинах (Windows, macOS)
+
+## Roadmap
+
+- [ ] Подключение каталога к реальному облачному хранилищу (SharePoint / OneDrive / Google Drive) вместо статичного JSON
+- [ ] Простой интерфейс для добавления/обновления слайдов без участия разработчиков
+- [ ] Разграничение прав (кто может публиковать слайды в каталог)
+- [ ] Развёртывание через Centralized Deployment в Microsoft 365 admin center для пилотного департамента
+- [ ] Сбор аналитики использования (какие слайды вставляются чаще всего)
+- [ ] Масштабирование на другие команды/департаменты после пилота
+
+## Целевая аудитория
+
+Команды, которые регулярно создают презентации: бизнес-подразделения, консалтинг, аналитика, маркетинг, продуктовые команды.
+
