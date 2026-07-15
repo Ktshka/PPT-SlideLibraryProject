@@ -19,9 +19,8 @@
 
 ## Скриншоты
 
-<!-- TODO: вставить скриншоты панели задач в PowerPoint -->
-<!-- ![Каталог слайдов](docs/screenshots/catalog.png) -->
-<!-- ![Вставка слайда](docs/screenshots/insert.png) -->
+![Библиотека слайдов](screenshots/screenshot-0.png)
+![Библиотека слайдов](screenshots/screenshot-1.png)
 
 ## Технологический стек
 

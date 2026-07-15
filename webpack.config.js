@@ -5,7 +5,7 @@ const CopyWebpackPlugin = require("copy-webpack-plugin");
 const HtmlWebpackPlugin = require("html-webpack-plugin");
 
 const urlDev = "https://localhost:3000/";
-const urlProd = "https://www.contoso.com/"; // CHANGE THIS TO YOUR PRODUCTION DEPLOYMENT LOCATION
+const urlProd = "https://localhost:3000/"; 
 
 async function getHttpsOptions() {
   const httpsOptions = await devCerts.getHttpsServerOptions();
@@ -59,19 +59,11 @@ module.exports = async (env, options) => {
       new CopyWebpackPlugin({
         patterns: [
           {
-            // Корневая папка assets (обычно иконки для манифеста:
-            // icon-16.png, icon-32.png, icon-64.png, icon-80.png)
             from: "assets",
             to: "assets",
             noErrorOnMissing: true,
           },
           {
-            // Вторая папка assets внутри src/taskpane (превью слайдов
-            // и base64-файлы слайдов). Копируем в тот же dist/assets,
-            // сохраняя вложенную структуру (previews/, slides/),
-            // чтобы относительные пути "./assets/previews/..." и
-            // "./assets/slides/..." из taskpane.js/slideData.json
-            // продолжали работать после сборки.
             from: "src/taskpane/assets",
             to: "assets",
             noErrorOnMissing: true,

@@ -7,13 +7,12 @@ body {
   background-color: #fafafa;
   color: #333333;
   margin: 0;
-  padding: 10px; /* Отступы по бокам, чтобы контент в 300px встал ровно по центру 320px панели */
+  padding: 10px; 
   width: 320px;
   height: 1080px;
   box-sizing: border-box;
 }
 
-/* Заголовок библиотеки */
 .library-title {
   font-size: 18px;
   font-weight: 600;
@@ -21,7 +20,6 @@ body {
   color: #222222;
 }
 
-/* Контейнер и окно поиска (300px х 32px) */
 .search-container {
   position: relative;
   width: 300px;
@@ -53,20 +51,17 @@ body {
   transform: translateY(-50%);
   width: 14px;
   height: 14px;
-  /* Изящная SVG-лупа прямо из кода */
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23888888'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z'/%3E%3C/svg%3E");
   background-size: contain;
   background-repeat: no-repeat;
 }
 
-/* Список карточек с отступом 15px между ними */
 .cards-container {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-/* Карточка слайда (300px х 300px, отступы внутри 12px) */
 .card {
   width: 300px;
   height: 300px;
@@ -78,10 +73,9 @@ body {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: space-between; /* Ровно распределяет элементы по высоте 300px */
+  justify-content: space-between; 
 }
 
-/* Изображение/превью внутри карточки (276px х 150px) */
 .card-preview {
   width: 276px;
   height: 150px;
@@ -90,7 +84,6 @@ body {
   flex-shrink: 0;
 }
 
-/* Блок с заголовком и троеточием */
 .card-header {
   display: flex;
   justify-content: space-between;
@@ -118,14 +111,12 @@ body {
   line-height: 1;
 }
 
-/* Метаданные */
 .card-metadata {
   font-size: 12px;
   color: #777777;
   margin: -2px 0 2px 0;
 }
 
-/* Блок с тегами */
 .card-tags {
   display: flex;
   flex-wrap: wrap;
@@ -140,7 +131,6 @@ body {
   border-radius: 4px;
 }
 
-/* Кнопка Insert Slides (276px х 32px, цвет #ED6C47) */
 .insert-btn {
   width: 276px;
   height: 32px;
